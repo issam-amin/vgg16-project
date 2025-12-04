@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Upload an Image to Search for Similar Products</h1>
+        <form id="upload-form" action="/search" method="post" enctype="multipart/form-data">
+            <input type="file" name="file" id="file-input" accept="image/*">
+            <input type="submit" value="Search">
+        </form>
+        <div id="image-preview" class="image-preview"></div>
+        <div id="results" class="results"></div>
+    </div>
+
+    <script>
+        document.getElementById('file-input').addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('image-preview');
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Image Preview">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('upload-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const response = await fetch('/search', {
+                method: 'POST',
+                body: formData
+            });
+            const products = await response.json();
+
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+            if (products.error) {
+                resultsDiv.textContent = products.error;
+            } else {
+                products.forEach(product => {
+                    const productDiv = document.createElement('div');
+                    productDiv.classList.add('product');
+
+                    const img = document.createElement('img');
+                    img.src = product.thumbnail;
+                    img.alt = product.title;
+
+                    const title = document.createElement('h2');
+                    title.textContent = product.title;
+
+                    const description = document.createElement('p');
+                    description.textContent = product.description;
+
+                    const price = document.createElement('p');
+                    price.textContent = `Price: ${product.price}`;
+
+                    const rating = document.createElement('p');
+                    rating.textContent = `Rating: ${product.rating || 'N/A'}`;
+
+                    productDiv.appendChild(img);
+                    productDiv.appendChild(title);
+                    productDiv.appendChild(description);
+                    productDiv.appendChild(price);
+                    productDiv.appendChild(rating);
+
+                    resultsDiv.appendChild(productDiv);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
