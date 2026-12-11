@@ -69,6 +69,4 @@ This project is a web-based application that allows users to search for products
 3.  **Comparison**: This vector is compared against thousands of pre-computed vectors in `id_and_image_features1.json` using cosine similarity.
 4.  **Ranking**: The products with the highest similarity scores are retrieved and displayed.
 
-## License
 
-This project is open source and available under the [MIT License](LICENSE).
